@@ -57,13 +57,14 @@ tar xzf CEdev-Linux.tar.gz -C "$WORK/stage" CEdev/include CEdev/lib CEdev/meta C
 
 echo "== tools"
 for tool in cedev-config cedev-obj convbin convimg convfont; do
-  rm -rf "tool-$tool"; cp -r "ce-src/tools/$tool" "tool-$tool"
-  ( cd "tool-$tool"
-    # Their makefiles take CC/CXX; -static keeps them independent of the phone's libraries.
-    make -j"$JOBS" CC="$CC" CXX="$CXX" LD="$CXX" AR="$TC/bin/llvm-ar" \
-      CFLAGS="-O2 -static" CXXFLAGS="-O2 -static -std=c++17" LDFLAGS="-static" EXE= >/dev/null
-    bin="$(find . -type f -perm -u+x \( -name "$tool" -o -name "$tool.out" \) | head -n 1)"
+  # Built where they are: their makefiles include ../../src/common.mk. CC on the command line wins over the
+  # makefile's "CC = gcc" (CFLAGS is left alone: it has the include paths and defines); strip is done below.
+  ( cd "ce-src/tools/$tool"
+    make clean >/dev/null 2>&1 || true
+    make -j"$JOBS" CC="$CC" CXX="$CXX" AR="$TC/bin/llvm-ar" STRIP=true FLTO= >/dev/null
+    bin="$(find . -type f -perm -u+x \( -name "$tool" -o -name "$tool.out" \) -not -name '*.sh' | head -n 1)"
     [ -n "$bin" ] || { echo "no $tool built"; exit 1; }
+    file "$bin" | grep -q aarch64 || { echo "$tool isn't an arm64 program: $(file "$bin")"; exit 1; }
     cp "$bin" "$STAGE/bin/$tool" )
 done
 
