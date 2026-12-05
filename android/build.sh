@@ -71,9 +71,13 @@ for tool in cedev-config cedev-obj convbin convimg convfont; do
 done
 
 echo "== make"
-[ -d "make-$MAKE_VERSION" ] || { curl -fsSL "https://ftp.gnu.org/gnu/make/make-$MAKE_VERSION.tar.gz" | tar xz; }
+rm -rf "make-$MAKE_VERSION"   # always configured afresh: a cached configure result would keep an old fix from applying
+{ curl -fsSL "https://ftp.gnu.org/gnu/make/make-$MAKE_VERSION.tar.gz" | tar xz; }
 ( cd "make-$MAKE_VERSION"
-  [ -f Makefile ] || ac_cv_func_confstr=no ./configure --host="$TRIPLE" --disable-nls --without-guile CC="$CC" CFLAGS="-O2 -static" LDFLAGS="-static" >/dev/null
+  # Android's libc has no confstr (job.c uses it only for a PATH to fall back on when there is none).
+  sed -i -e 's/size_t l = confstr (_CS_PATH, NULL, 0);/size_t l = 0;/' -e 's/confstr (_CS_PATH, dp, l);/dp[0] = 0;/' src/job.c
+  grep -q confstr src/job.c && { echo "make's job.c still uses confstr"; exit 1; }
+  ./configure --host="$TRIPLE" --disable-nls --without-guile CC="$CC" CFLAGS="-O2 -static" LDFLAGS="-static" >/dev/null
   make -j"$JOBS" >/dev/null
   cp make "$STAGE/bin/make" )
 
