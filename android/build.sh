@@ -61,7 +61,9 @@ for tool in cedev-config cedev-obj convbin convimg convfont; do
   # makefile's "CC = gcc" (CFLAGS is left alone: it has the include paths and defines); strip is done below.
   ( cd "ce-src/tools/$tool"
     make clean >/dev/null 2>&1 || true
-    make -j"$JOBS" CC="$CC" CXX="$CXX" AR="$TC/bin/llvm-ar" STRIP=true FLTO= >/dev/null
+    # CFLAGS_LIQ is convimg's libimagequant flags, which add x86-only ones (-msse2) when the build machine is x86: set here.
+    make -j"$JOBS" CC="$CC" CXX="$CXX" AR="$TC/bin/llvm-ar" STRIP=true FLTO= \
+      CFLAGS_LIQ="-std=gnu11 -O3 -DNDEBUG -fno-math-errno -funroll-loops -fomit-frame-pointer -Wno-unknown-pragmas -Wno-attributes -static" >/dev/null
     bin="$(find . -type f -perm -u+x \( -name "$tool" -o -name "$tool.out" \) -not -name '*.sh' | head -n 1)"
     [ -n "$bin" ] || { echo "no $tool built"; exit 1; }
     file "$bin" | grep -q aarch64 || { echo "$tool isn't an arm64 program: $(file "$bin")"; exit 1; }
