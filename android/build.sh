@@ -73,7 +73,7 @@ done
 echo "== make"
 [ -d "make-$MAKE_VERSION" ] || { curl -fsSL "https://ftp.gnu.org/gnu/make/make-$MAKE_VERSION.tar.gz" | tar xz; }
 ( cd "make-$MAKE_VERSION"
-  [ -f Makefile ] || ./configure --host="$TRIPLE" --disable-nls --without-guile CC="$CC" CFLAGS="-O2 -static" LDFLAGS="-static" >/dev/null
+  [ -f Makefile ] || ac_cv_func_confstr=no ./configure --host="$TRIPLE" --disable-nls --without-guile CC="$CC" CFLAGS="-O2 -static" LDFLAGS="-static" >/dev/null
   make -j"$JOBS" >/dev/null
   cp make "$STAGE/bin/make" )
 
