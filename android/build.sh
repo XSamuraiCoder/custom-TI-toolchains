@@ -11,13 +11,13 @@
 #   convbin cedev-obj cedev-config convimg convfont   the toolchain's own tools/
 #   make                    GNU make 4.4.1
 #   include/ lib/ meta/     taken from the toolchain's Linux release (they are not machine code)
-# Everything is linked statically against the NDK's libc++ so the tools run on any phone from Android 7.
+# Everything is linked statically against the NDK's libc++; it needs Android 9 (API 28) or later.
 set -euo pipefail
 : "${NDK_HOME:?set NDK_HOME to the Android NDK}"
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 WORK="${WORK:-$HOME/android-ce}"
 JOBS="${JOBS:-$(nproc)}"
-API=24
+API=28   # bionic has glob() from API 28, which convimg uses; so the toolchain runs on Android 9 and later
 TRIPLE=aarch64-linux-android
 HOST_TAG=linux-x86_64
 TC="$NDK_HOME/toolchains/llvm/prebuilt/$HOST_TAG"
