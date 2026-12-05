@@ -84,7 +84,11 @@ rm -rf "make-$MAKE_VERSION"   # always configured afresh: a cached configure res
 echo "== binutils"
 fetch_commit binutils-src "$BINUTILS_REPO" "$BINUTILS_COMMIT"
 mkdir -p binutils-obj
+# Configure looks for the host's tools by their triplet-prefixed names (aarch64-linux-android-ar ...): the NDK has them as llvm-*.
+mkdir -p hosttools
+for t in ar ranlib nm strip objdump objcopy readelf; do ln -sf "$TC/bin/llvm-$t" "hosttools/$TRIPLE-$t"; done
 ( cd binutils-obj
+  export PATH="$WORK/hosttools:$PATH"
   [ -f Makefile ] || ../binutils-src/configure --host="$TRIPLE" --build="$(../binutils-src/config.guess)" --target=z80-none-elf \
       --with-zstd=no --without-zlib --disable-nls --disable-plugins --disable-shared --enable-static --disable-gdb \
       --disable-gdbserver --disable-sim --disable-gprof --disable-gprofng --disable-readline --disable-libdecnumber \
