@@ -1,0 +1,67 @@
+name: Android toolchain
+
+# Builds the CE C/C++ toolchain for Android (android/build.sh): ez80-clang, binutils, make
+# and the toolchain's tools, for arm64 with the Android NDK, as CEdev-android-arm64.tar.gz on the
+# "android-toolchain" release. The Android app downloads it on first run. It takes hours (LLVM), like
+# the web toolchain, so the build folder is cached even when the job stops partway: run it again to
+# carry on.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-toolchain
+  cancel-in-progress: false
+
+jobs:
+  cedev:
+    name: CEdev for Android (arm64)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    env:
+      WORK: /home/runner/android-ce
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Name the cache after the build script
+        run: echo "KEY=android-ce-${{ hashFiles('android/build.sh') }}" >> "$GITHUB_ENV"
+
+      - name: Restore the build folder from an earlier run
+        uses: actions/cache/restore@v4
+        with:
+          path: /home/runner/android-ce
+          key: ${{ env.KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ env.KEY }}-
+
+      - name: Install the build tools and the NDK
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake bison flex m4 texinfo
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
+
+      - name: Build
+        id: build
+        timeout-minutes: 325
+        run: |
+          mkdir -p dist
+          JOBS=4 bash android/build.sh dist
+
+      # Also when the build ran out of time, so the next run doesn't start over.
+      - name: Save the build folder
+        if: always() && steps.build.outcome != 'skipped'
+        uses: actions/cache/save@v4
+        with:
+          path: /home/runner/android-ce
+          key: ${{ env.KEY }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Publish to the android-toolchain release
+        if: steps.build.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view android-toolchain >/dev/null 2>&1 || gh release create android-toolchain --prerelease \
+            --title "Android toolchain" --notes "CEdev for the Android app (arm64), built by android.yml. The app downloads it on first run."
+          gh release upload android-toolchain dist/CEdev-android-arm64.tar.gz --clobber

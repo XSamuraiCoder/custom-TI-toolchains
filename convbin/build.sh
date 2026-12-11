@@ -5,7 +5,7 @@
 #   git -C convbin checkout ba4e4a4ee4be8c86ec7ed48f156a98fcf696536c
 #   git -C convbin submodule update --init src/deps/zx
 #   docker run --rm -v "$PWD:/w" -w /w -v tide-emcache:/emsdk/upstream/emscripten/cache \
-#     emscripten/emsdk:3.1.74 sh toolchain/convbin/build.sh convbin toolchain/convbin/dist
+#     emscripten/emsdk:3.1.74 sh convbin/build.sh convbin convbin/dist
 set -eu
 SRC="$(cd "$1" && pwd)"
 OUT="$(mkdir -p "$2" && cd "$2" && pwd)"

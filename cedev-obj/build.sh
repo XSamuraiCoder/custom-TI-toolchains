@@ -3,7 +3,7 @@
 # uses for its startup code, with Emscripten for TIde: cedev-obj.js and .wasm, into the folder given.
 #   git clone --depth 1 -b v15.0 https://github.com/CE-Programming/toolchain.git cedev
 #   docker run --rm -v "$PWD:/w" -w /w -v tide-emcache:/emsdk/upstream/emscripten/cache \
-#     emscripten/emsdk:3.1.74 sh toolchain/cedev-obj/build.sh cedev toolchain/cedev-obj/dist
+#     emscripten/emsdk:3.1.74 sh cedev-obj/build.sh cedev cedev-obj/dist
 set -eu
 SRC="$(cd "$1/tools/cedev-obj" && pwd)"
 OUT="$(mkdir -p "$2" && cd "$2" && pwd)"

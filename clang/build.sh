@@ -4,7 +4,7 @@
 # and Clang are built. Run inside an Emscripten container:
 #   docker run --rm -v "$PWD:/w" -w /w \
 #     -v tide-llvm:/build -v tide-emcache:/emsdk/upstream/emscripten/cache \
-#     emscripten/emsdk:3.1.74 sh toolchain/clang/build.sh toolchain/clang/dist
+#     emscripten/emsdk:3.1.74 sh clang/build.sh clang/dist
 #
 # It takes a long time (LLVM's build tools natively first, then Clang for WebAssembly). Everything
 # happens in /build, a Docker volume: the source is cloned there from GitHub, and the build stays

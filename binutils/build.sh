@@ -4,7 +4,7 @@
 # with its .wasm, into the folder given. Run inside an Emscripten container:
 #   docker run --rm -v "$PWD:/w" -w /w \
 #     -v tide-binutils:/build -v tide-emcache:/emsdk/upstream/emscripten/cache \
-#     emscripten/emsdk:3.1.74 sh toolchain/binutils/build.sh toolchain/binutils/dist
+#     emscripten/emsdk:3.1.74 sh binutils/build.sh binutils/dist
 #
 # Speed: everything happens in /build, a Docker volume. The source is cloned there from GitHub rather
 # than copied from the host (on Windows and macOS, reading the host's files from a container is many

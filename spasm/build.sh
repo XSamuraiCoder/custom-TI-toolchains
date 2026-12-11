@@ -4,7 +4,7 @@
 # builds. App signing (libgmp, OpenSSL) is left out. Run inside an Emscripten container:
 #   git clone https://github.com/alberthdev/spasm-ng.git spasm
 #   git -C spasm checkout 5f0786d38f064835be674d4b7df42969967bb73c
-#   docker run --rm -v "$PWD:/w" -w /w emscripten/emsdk:3.1.74 sh toolchain/spasm/build.sh spasm toolchain/spasm/dist
+#   docker run --rm -v "$PWD:/w" -w /w emscripten/emsdk:3.1.74 sh spasm/build.sh spasm spasm/dist
 set -eu
 SRC="$1"
 OUT="$2"
