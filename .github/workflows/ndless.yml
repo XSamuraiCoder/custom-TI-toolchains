@@ -1,0 +1,129 @@
+name: Ndless
+
+# The Ndless SDK (TI-Nspire) for Linux, macOS, Windows, Android, iOS and WebAssembly; each is an artifact of
+# the run. Linux first: it also builds the calculator's libraries, which the others reuse.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ndless]
+
+concurrency:
+  group: ndless
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux and the calculator's libraries
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libgmp-dev libmpfr-dev libmpc-dev zlib1g-dev libboost-program-options-dev bison flex texinfo
+      - run: bash ndless/target.sh dist
+      - uses: actions/upload-artifact@v4
+        with: { name: ndless-linux, path: dist/*.tar.gz, if-no-files-found: error }
+
+  macos:
+    name: macOS (${{ matrix.arch }})
+    needs: linux
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: arm64, runner: macos-15 }
+          - { arch: x86_64, runner: macos-15-intel }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ndless-linux, path: linux }
+      - run: brew install boost bison texinfo
+      - run: |
+          export PATH="$(brew --prefix bison)/bin:$(brew --prefix texinfo)/bin:$PATH"
+          bash ndless/host.sh macos linux/ndless-sdk-linux-x86_64.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with: { name: "ndless-macos-${{ matrix.arch }}", path: dist/*.tar.gz, if-no-files-found: error }
+
+  windows:
+    name: Windows (x86_64)
+    needs: linux
+    runs-on: windows-2022
+    timeout-minutes: 355
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - run: git config --global core.autocrlf false
+        shell: bash
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: >-
+            base-devel git curl texinfo bison flex m4 diffutils
+            mingw-w64-x86_64-gcc mingw-w64-x86_64-boost mingw-w64-x86_64-zlib mingw-w64-x86_64-make
+      - uses: actions/download-artifact@v4
+        with: { name: ndless-linux, path: linux }
+      - run: bash ndless/host.sh windows linux/ndless-sdk-linux-x86_64.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with: { name: ndless-windows-x86_64, path: dist/*.tar.gz, if-no-files-found: error }
+
+  android:
+    name: Android (arm64)
+    needs: linux
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ndless-linux, path: linux }
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bison flex texinfo m4
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" >/dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
+      - run: bash ndless/host.sh android linux/ndless-sdk-linux-x86_64.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with: { name: ndless-android-arm64, path: dist/*.tar.gz, if-no-files-found: error }
+
+  web:
+    name: WebAssembly
+    needs: linux
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ndless-linux, path: linux }
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bison flex texinfo m4
+          git clone -q https://github.com/emscripten-core/emsdk.git "$HOME/emsdk"
+          "$HOME/emsdk/emsdk" install 3.1.74 >/dev/null && "$HOME/emsdk/emsdk" activate 3.1.74 >/dev/null
+      - run: |
+          . "$HOME/emsdk/emsdk_env.sh" >/dev/null 2>&1
+          bash ndless/host.sh web linux/ndless-sdk-linux-x86_64.tar.gz dist
+      - uses: actions/upload-artifact@v4
+        with: { name: ndless-wasm, path: dist/*.tar.gz, if-no-files-found: error }
+
+  ios:
+    name: iOS (arm64)
+    needs: macos
+    if: ${{ !cancelled() }}
+    runs-on: macos-15
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: ndless-linux, path: linux }
+      - uses: actions/download-artifact@v4
+        with: { name: ndless-macos-arm64, path: macos }
+      - run: brew install bison texinfo
+      - run: |
+          export PATH="$(brew --prefix bison)/bin:$(brew --prefix texinfo)/bin:$PATH"
+          bash ndless/host.sh ios linux/ndless-sdk-linux-x86_64.tar.gz dist macos/ndless-sdk-macos-arm64.tar.gz
+      - uses: actions/upload-artifact@v4
+        with: { name: ndless-ios-arm64, path: dist/*.tar.gz, if-no-files-found: error }
