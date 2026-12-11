@@ -52,7 +52,7 @@ rm -rf "$WORK/stage"; mkdir -p "$STAGE/bin" "$STAGE/binutils/bin"
 if [ ! -d ce-src ]; then
   git clone -q --depth 1 -b "$CEDEV_TAG" --recurse-submodules --shallow-submodules https://github.com/CE-Programming/toolchain.git ce-src
 fi
-[ -f CEdev-Linux.tar.gz ] || curl -fsSL -o CEdev-Linux.tar.gz "https://github.com/CE-Programming/releases/download/$CEDEV_TAG/CEdev-Linux.tar.gz"
+[ -f CEdev-Linux.tar.gz ] || curl -fsSL -o CEdev-Linux.tar.gz "https://github.com/CE-Programming/toolchain/releases/download/$CEDEV_TAG/CEdev-Linux.tar.gz"
 tar xzf CEdev-Linux.tar.gz -C "$WORK/stage" CEdev/include CEdev/lib CEdev/meta CEdev/binutils/license 2>/dev/null || tar xzf CEdev-Linux.tar.gz -C "$WORK/stage" CEdev/include CEdev/lib CEdev/meta
 
 echo "== tools"

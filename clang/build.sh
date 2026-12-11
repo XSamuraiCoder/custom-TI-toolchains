@@ -15,7 +15,7 @@ REPO=https://github.com/CE-Programming/llvm-project.git
 COMMIT=ef28e9c54cd1333a6091ab2ffbd315b465fc5090   # the ez80-clang in CE C Toolchain v15.0 (its libraries are built with it)
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
 JOBS="${JOBS:-5}"
-WORK=/build
+WORK="${WORK:-/build}"
 mkdir -p "$WORK"
 if [ "$(cat "$WORK/src.commit" 2>/dev/null)" != "$COMMIT" ]; then
   rm -rf "$WORK/src" "$WORK/native" "$WORK/wasm"

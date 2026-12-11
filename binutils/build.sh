@@ -18,7 +18,7 @@ fi
 REPO=https://github.com/CE-Programming/binutils-gdb.git
 COMMIT=f2b9549659daf5801b89bc641f9ec22227558319   # binutils-2_47-cedev
 OUT="$(mkdir -p "$1" && cd "$1" && pwd)"
-WORK=/build
+WORK="${WORK:-/build}"
 mkdir -p "$WORK"
 if [ "$(cat "$WORK/src.commit" 2>/dev/null)" != "$COMMIT" ]; then
   rm -rf "$WORK/src" "$WORK/obj"

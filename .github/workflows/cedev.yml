@@ -1,0 +1,77 @@
+name: CEdev
+
+# The whole CE C Toolchain for WebAssembly, iOS and Android; each is an artifact of the run. LLVM takes hours,
+# so each build folder is cached even when a job stops partway: re-run the job to carry on.
+on:
+  workflow_dispatch:
+  push:
+    branches: [CEdev]
+
+concurrency:
+  group: cedev
+  cancel-in-progress: true
+
+jobs:
+  web:
+    name: WebAssembly
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: /home/runner/build, key: "ce-web-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: ce-web- }
+      - name: Build
+        timeout-minutes: 325
+        run: |
+          mkdir -p /home/runner/build dist
+          docker run --rm -v "$PWD:/w" -w /w -v /home/runner/build:/build -e JOBS=4 emscripten/emsdk:3.1.74 bash cedev/web.sh dist
+      - uses: actions/cache/save@v4
+        if: always()
+        with: { path: /home/runner/build, key: "ce-web-${{ github.run_id }}-${{ github.run_attempt }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: CEdev-wasm, path: dist/CEdev-wasm.tar.gz, if-no-files-found: error }
+
+  ios:
+    name: iOS (arm64)
+    runs-on: macos-15
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install ninja bison flex
+      - uses: actions/cache/restore@v4
+        with: { path: /Users/runner/ios-ce, key: "ce-ios-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: ce-ios- }
+      - name: Build
+        timeout-minutes: 325
+        run: |
+          export PATH="$(brew --prefix bison)/bin:$(brew --prefix flex)/bin:$PATH"
+          bash cedev/ios.sh dist
+      - uses: actions/cache/save@v4
+        if: always()
+        with: { path: /Users/runner/ios-ce, key: "ce-ios-${{ github.run_id }}-${{ github.run_attempt }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: CEdev-ios-arm64, path: dist/CEdev-ios-arm64.tar.gz, if-no-files-found: error }
+
+  android:
+    name: Android (arm64)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache/restore@v4
+        with: { path: /home/runner/android-ce, key: "ce-android-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: ce-android- }
+      - name: Install the build tools and the NDK
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ninja-build cmake bison flex m4 texinfo
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;27.0.12077973" >/dev/null
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.0.12077973" >> "$GITHUB_ENV"
+      - name: Build
+        timeout-minutes: 325
+        run: |
+          mkdir -p dist
+          JOBS=4 bash android/build.sh dist
+      - uses: actions/cache/save@v4
+        if: always()
+        with: { path: /home/runner/android-ce, key: "ce-android-${{ github.run_id }}-${{ github.run_attempt }}" }
+      - uses: actions/upload-artifact@v4
+        with: { name: CEdev-android-arm64, path: dist/CEdev-android-arm64.tar.gz, if-no-files-found: error }
