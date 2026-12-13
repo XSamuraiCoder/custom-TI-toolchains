@@ -33,7 +33,8 @@ build_tools() {
   t=ce-src/tools
   # One thread: WebAssembly has none to start, and the result is the same.
   sed -i.bak 's/options->threads = 4;/options->threads = 1;/' $t/convimg/src/options.c
-  v="-DCEDEV_VERSION=\"$CEDEV_TAG\" -DVERSION_STRING=\"$CEDEV_TAG\""
+  # The versions are C strings: the single quotes keep their double quotes through eval.
+  v="-DCEDEV_VERSION='\"$CEDEV_TAG\"' -DVERSION_STRING='\"$CEDEV_TAG\"'"
   eval "$cc -O2 -std=c99 -DNDEBUG -D_DEFAULT_SOURCE $v -I$t/cedev-config/src $t/cedev-config/src/*.c \"\$@\" -o $out/cedev-config$ext"
   eval "$cc -O2 -std=c99 -DNDEBUG -D_XOPEN_SOURCE=500 $v -I$t/cedev-obj/src $t/cedev-obj/src/main.c $t/cedev-obj/src/elf_inspect.c \"\$@\" -o $out/cedev-obj$ext"
   c=$t/convbin/src
