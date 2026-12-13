@@ -25,7 +25,7 @@ curl -fsSL "https://ftp.gnu.org/gnu/make/make-$MAKE_VERSION.tar.gz" | tar xz
 
 echo "== binutils"
 fetch_commit binutils-src "$BINUTILS_REPO" "$BINUTILS_COMMIT"
-mkdir -p binutils-obj
+rm -rf "${WORK:?}/binutils-obj"; mkdir -p binutils-obj   # configured afresh: a cached configuration would keep an old mistake
 ( cd binutils-obj
   [ -f Makefile ] || ../binutils-src/configure --host=i686-linux-gnu --target=z80-none-elf --with-zstd=no --without-zlib \
       --disable-nls --disable-plugins --disable-shared --enable-static --disable-gdb --disable-gdbserver --disable-sim \
