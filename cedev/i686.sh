@@ -30,7 +30,10 @@ mkdir -p binutils-obj
   [ -f Makefile ] || ../binutils-src/configure --host=i686-linux-gnu --target=z80-none-elf --with-zstd=no --without-zlib \
       --disable-nls --disable-plugins --disable-shared --enable-static --disable-gdb --disable-gdbserver --disable-sim \
       --disable-gprof --disable-gprofng --disable-readline --disable-libdecnumber --without-python --without-guile \
-      --disable-werror --without-debuginfod MAKEINFO=true CC="gcc -m32" CXX="g++ -m32" LDFLAGS=-static CC_FOR_BUILD=gcc
+      --disable-werror --without-debuginfod MAKEINFO=true CC="gcc -m32" CXX="g++ -m32" LDFLAGS=-static CC_FOR_BUILD=gcc \
+      AR=ar RANLIB=ranlib NM=nm STRIP=strip OBJCOPY=objcopy OBJDUMP=objdump READELF=readelf
+  # Configure the parts with the compiler's own -static; only the linking (libtool) takes -all-static.
+  make -j"$JOBS" configure-host MAKEINFO=true >/dev/null
   make -j"$JOBS" all-binutils all-gas all-ld MAKEINFO=true LDFLAGS=-all-static >/dev/null
   for pair in $BINUTILS_TOOLS; do cp "${pair%%:*}" "$U/z80-none-elf-${pair##*:}"; done )
 
