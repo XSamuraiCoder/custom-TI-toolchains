@@ -22,5 +22,7 @@ find "${SDK:?}/toolchain/install" -type f -perm -u+x -exec sh -c 'file "$1" | gr
 rm -rf "${SDK:?}/toolchain/download" "${SDK:?}"/toolchain/build "${SDK:?}"/toolchain/build-gcc
 cp "$WORK/Ndless/Mozilla-Public-License-v1.1.html" "$SDK/"
 printf 'Ndless SDK for Linux x86_64, built by custom-TI-toolchains (ndless/target.sh) from https://github.com/ndless-nspire/Ndless/tree/%s\n' "$NDLESS_COMMIT" > "$SDK/SOURCE.txt"
-tar czf "$OUT/ndless-sdk-linux-x86_64.tar.gz" -C "$WORK/Ndless" ndless-sdk
+# Windows can't unpack links to files it hasn't unpacked yet: store what they point at. The Docker wrappers go.
+rm -rf "${SDK:?}/bin-docker"
+tar czhf "$OUT/ndless-sdk-linux-x86_64.tar.gz" -C "$WORK/Ndless" ndless-sdk
 ls -la "$OUT"

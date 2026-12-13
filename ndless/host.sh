@@ -56,7 +56,11 @@ export CC_FOR_BUILD=gcc CXX_FOR_BUILD=g++
 [ "$HOST_NAME" = ios ] && export CC_FOR_BUILD=clang CXX_FOR_BUILD=clang++
 PREFIX="$WORK/host-install"
 COMMON=(--build="$BUILD" --host="$HOST" --target=arm-none-eabi --prefix="$PREFIX" --enable-interwork --enable-multilib
-  --with-gnu-as --with-gnu-ld --disable-nls --with-float=soft --disable-werror --without-system-zlib MAKEINFO=true)
+  --with-gnu-as --with-gnu-ld --disable-nls --with-float=soft --disable-werror MAKEINFO=true)
+# GCC's own zlib doesn't compile against Apple's headers; their SDKs have one.
+case $HOST_NAME in macos|ios) COMMON+=(--with-system-zlib) ;; *) COMMON+=(--without-system-zlib) ;; esac
+# As in binutils/build.sh: Emscripten has psignal, and its getrusage writes past the struct it's given.
+[ "$HOST_NAME" = web ] && export ac_cv_func_psignal=yes ac_cv_func_getrusage=no
 tools_env=(CC="$CC_H" CXX="$CXX_H")
 [ "$HOST_NAME" = web ] && tools_env=(LC_ALL=C)   # emconfigure sets the compilers
 [ "$HOST_NAME" = android ] && tools_env+=(AR="$TC/bin/llvm-ar" RANLIB="$TC/bin/llvm-ranlib")
