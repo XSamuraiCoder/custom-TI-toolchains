@@ -26,7 +26,8 @@ fetch_cedev "$STAGE"
 B="$STAGE/CEdev/bin" U="$STAGE/CEdev/binutils/bin"
 
 echo "== the toolchain's tools"
-build_tools emcc "$B" .js $LINK -sSUPPORT_LONGJMP=1
+# cedev-config's whereami knows no Emscripten: its Linux way of finding itself compiles there.
+CONFIG_FLAGS=-D__linux__ build_tools emcc "$B" .js $LINK -sSUPPORT_LONGJMP=1
 
 echo "== make"
 rm -rf "make-$MAKE_VERSION"

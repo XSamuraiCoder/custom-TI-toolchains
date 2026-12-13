@@ -35,8 +35,8 @@ build_tools() {
   sed -i.bak 's/options->threads = 4;/options->threads = 1;/' $t/convimg/src/options.c
   # The versions are C strings: the single quotes keep their double quotes through eval.
   v="-DCEDEV_VERSION='\"$CEDEV_TAG\"' -DVERSION_STRING='\"$CEDEV_TAG\"'"
-  eval "$cc -O2 -std=c99 -DNDEBUG -D_DEFAULT_SOURCE $v -I$t/cedev-config/src $t/cedev-config/src/*.c \"\$@\" -o $out/cedev-config$ext"
-  eval "$cc -O2 -std=c99 -DNDEBUG -D_XOPEN_SOURCE=500 $v -I$t/cedev-obj/src $t/cedev-obj/src/main.c $t/cedev-obj/src/elf_inspect.c \"\$@\" -o $out/cedev-obj$ext"
+  eval "$cc -O2 -std=c99 -DNDEBUG -D_DEFAULT_SOURCE -D_DARWIN_C_SOURCE ${CONFIG_FLAGS:-} $v -I$t/cedev-config/src $t/cedev-config/src/*.c \"\$@\" -o $out/cedev-config$ext"
+  eval "$cc -O2 -std=c99 -DNDEBUG -D_XOPEN_SOURCE=500 -D_DARWIN_C_SOURCE $v -I$t/cedev-obj/src $t/cedev-obj/src/main.c $t/cedev-obj/src/elf_inspect.c \"\$@\" -o $out/cedev-obj$ext"
   c=$t/convbin/src
   eval "$cc -O2 -std=c89 -DNDEBUG -DLOG_BUILD_LEVEL=3 -D_LARGEFILE64_SOURCE=1 -DPRGM_NAME='\"convbin\"' $v \
     $c/main.c $c/convert.c $c/input.c $c/output.c $c/compress.c $c/extract.c $c/options.c $c/ti8x.c $c/elf.c $c/log.c \
