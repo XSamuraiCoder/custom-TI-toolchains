@@ -44,6 +44,7 @@ build_tools() {
     $c/deps/zx/zx7/compress.c $c/deps/zx/zx7/optimize.c $c/deps/zx/zx0/compress.c $c/deps/zx/zx0/optimize.c \"\$@\" -o $out/convbin$ext"
   i=$t/convimg/src d=$t/convimg/src/deps
   srcs=$(sed -n '/^SOURCES = /,/^$/p' $t/convimg/Makefile | grep -o '\$([A-Z]*DIR)/[^ \\]*\.c' | sed "s|\$(SRCDIR)|$i|;s|\$(DEPDIR)|$d|" | tr '\n' ' ')
+  srcs="$srcs $d/libyaml/src/emitter.c $d/libyaml/src/writer.c"   # the makefile leaves these to link-time optimisation to drop
   eval "$cc -O2 -std=gnu11 -DNDEBUG -DLOG_BUILD_LEVEL=3 -DPRGM_NAME='\"convimg\"' $v -DYAML_VERSION_MAJOR=1 -DYAML_VERSION_MINOR=0 \
     -DYAML_VERSION_PATCH=0 -DYAML_VERSION_STRING='\"1.0.0\"' -Wno-unknown-pragmas -I$d/libyaml/include -I$d/tinycthread/source $srcs \"\$@\" -lm -o $out/convimg$ext"
   f=$t/convfont
